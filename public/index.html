@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON FRONTLINES</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b18;color:#e8f4ff;font-family:Arial;text-align:center}
+header{padding:18px;background:#09172b;border-bottom:1px solid #087cff}
+h1{color:#18a5ff;letter-spacing:3px}
+input,button{padding:12px;margin:6px;border-radius:8px;border:1px solid #168bff;background:#0b1c33;color:white}
+button{background:#087cff;cursor:pointer}
+#map{position:relative;margin:20px auto;width:95%;max-width:850px;height:430px;border:2px solid #087cff;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse,#163a50,#07101e 70%)}
+#map:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#168bff22 1px,transparent 1px),linear-gradient(90deg,#168bff22 1px,transparent 1px);background-size:35px 35px}
+#world{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#players{padding:10px}
+#status{color:#5fc5ff}
+</style>
+</head>
+<body>
+<header>
+<h1>NEON FRONTLINES</h1>
+<p>WORLD WAR II • ONLINE STRATEGY</p>
+</header>
+
+<div>
+<input id="name" placeholder="Your commander name">
+<input id="room" placeholder="Room code" value="1942">
+<button onclick="join()">JOIN BATTLE</button>
+</div>
+
+<p id="status">Enter your name and join a battle.</p>
+<div id="players">Players: 0</div>
+
+<div>
+<button onclick="country('Germany')">Germany</button>
+<button onclick="country('Britain')">Britain</button>
+<button onclick="country('USA')">USA</button>
+<button onclick="country('USSR')">USSR</button>
+<button onclick="country('Japan')">Japan</button>
+</div>
+
+<div id="map">
+<svg id="world" viewBox="0 0 850 430" preserveAspectRatio="none">
+<path d="M70 100 L130 55 210 65 250 120 220 165 175 190 135 160 85 175Z" fill="#087cff55" stroke="#29aaff"/>
+<path d="M210 220 L270 205 300 260 275 350 235 390 205 320Z" fill="#087cff55" stroke="#29aaff"/>
+<path d="M390 90 L470 55 560 85 590 140 550 190 490 170 450 210 405 165Z" fill="#087cff55" stroke="#29aaff"/>
+<path d="M430 205 L520 190 570 250 530 350 470 370 425 300Z" fill="#087cff55" stroke="#29aaff"/>
+<path d="M650 250 L720 220 770 270 735 320 680 310Z" fill="#087cff55" stroke="#29aaff"/>
+<g id="markers"></g>
+</svg>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();
+let room="";
+function join(){
+ const name=document.getElementById("name").value.trim();
+ room=document.getElementById("room").value.trim();
+ if(!name||!room){alert("Enter name and room code");return}
+ socket.emit("joinRoom",{room,player:name});
+ document.getElementById("status").textContent="Connected to battle room: "+room;
+}
+function country(c){
+ if(!room)return alert("Join a room first");
+ socket.emit("selectCountry",{room,country:c});
+}
+document.getElementById("world").addEventListener("click",e=>{
+ if(!room)return alert("Join a room first");
+ const r=e.currentTarget.getBoundingClientRect();
+ socket.emit("move",{room,x:(e.clientX-r.left)/r.width*850,y:(e.clientY-r.top)/r.height*430});
+});
+socket.on("updatePlayers",players=>{
+ document.getElementById("players").textContent="Players: "+players.length;
+ document.getElementById("markers").innerHTML=players.map(p=>
+ `<circle cx="${p.x}" cy="${p.y}" r="8" fill="#00d9ff"><title>${p.name} - ${p.country||"No country"}</title></circle>`
+ ).join("");
+});
+</script>
+</body>
+</html>
