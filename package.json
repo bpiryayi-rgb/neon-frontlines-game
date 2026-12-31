@@ -1,10 +1,10 @@
 {
   "name": "neon-frontlines-game",
   "version": "1.0.0",
-  "description": "Online WWII multiplayer strategy game",
-  "main": "server.js",
+  "description": "Modern world real-time multiplayer strategy game",
+  "main": "Server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node Server.js"
   },
   "dependencies": {
     "express": "^4.21.2",
