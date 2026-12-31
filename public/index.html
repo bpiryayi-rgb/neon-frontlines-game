@@ -2,81 +2,146 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEON FRONTLINES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>Neon Frontlines — Modern World Strategy</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#050b18;color:#e8f4ff;font-family:Arial;text-align:center}
-header{padding:18px;background:#09172b;border-bottom:1px solid #087cff}
-h1{color:#18a5ff;letter-spacing:3px}
-input,button{padding:12px;margin:6px;border-radius:8px;border:1px solid #168bff;background:#0b1c33;color:white}
-button{background:#087cff;cursor:pointer}
-#map{position:relative;margin:20px auto;width:95%;max-width:850px;height:430px;border:2px solid #087cff;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse,#163a50,#07101e 70%)}
-#map:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#168bff22 1px,transparent 1px),linear-gradient(90deg,#168bff22 1px,transparent 1px);background-size:35px 35px}
-#world{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
-#players{padding:10px}
-#status{color:#5fc5ff}
+:root{color-scheme:dark;--bg:#050b14;--panel:#0b1727;--line:#173b59;--blue:#16a8ff;--muted:#8da9c2;--green:#39e0b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102b45 0,#050b14 60%);color:#e8f4ff;font:15px/1.45 system-ui,Arial,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#071321dd}
+h1{margin:0;color:var(--blue);font-size:clamp(20px,4vw,28px);letter-spacing:3px}header p{margin:3px 0 0;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+.pill{border:1px solid #1d567c;border-radius:99px;padding:6px 11px;color:#9bdcff;font-size:12px;white-space:nowrap}
+main{max-width:1300px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}
+.panel{background:linear-gradient(145deg,#0c1b2c,#081321);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px #0005}
+.controls{padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;border-radius:8px;border:1px solid #245273;background:#09182a;color:#e8f4ff;padding:10px 12px}
+input{min-width:130px;flex:1}button{cursor:pointer;background:#087fc7;border-color:#159de8;font-weight:650}button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}
+#status{padding:0 15px 12px;color:#8fd8ff;margin:0;min-height:32px}.map-wrap{padding:10px}.map-head{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px;color:var(--muted);font-size:12px}
+#world{width:100%;height:auto;display:block;border-radius:10px;background:radial-gradient(ellipse at 48% 45%,#12344a,#071522 72%);border:1px solid #153a55;touch-action:manipulation}
+.land{fill:#124361;stroke:#2a83ad;stroke-width:1.5;opacity:.9}.gridline{stroke:#1a75a5;stroke-opacity:.18;stroke-width:1}
+.marker{fill:#2de1ff;stroke:#e6fbff;stroke-width:2}.marker-label{fill:#e8f7ff;font-size:12px;font-weight:700;paint-order:stroke;stroke:#071522;stroke-width:3px;stroke-linejoin:round}
+.side{padding:16px}.side h2{font-size:15px;color:#9edfff;margin:0 0 12px}.side p{color:var(--muted);font-size:13px}.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #173047;font-size:13px}.stat strong{color:#fff}.players{list-style:none;padding:0;margin:8px 0}.players li{padding:9px 0;border-bottom:1px solid #173047;display:flex;justify-content:space-between;gap:8px;font-size:13px}.players small{color:var(--muted)}.section{margin-top:18px}.hint{font-size:12px;color:#86a5bf;margin-top:14px}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side .section{margin-top:0}header{padding:14px}}
+@media(max-width:520px){.side{display:block}.side .section{margin-top:16px}.pill{display:none}}
 </style>
 </head>
 <body>
-<header>
-<h1>NEON FRONTLINES</h1>
-<p>WORLD WAR II • ONLINE STRATEGY</p>
-</header>
-
-<div>
-<input id="name" placeholder="Your commander name">
-<input id="room" placeholder="Room code" value="1942">
-<button onclick="join()">JOIN BATTLE</button>
-</div>
-
-<p id="status">Enter your name and join a battle.</p>
-<div id="players">Players: 0</div>
-
-<div>
-<button onclick="country('Germany')">Germany</button>
-<button onclick="country('Britain')">Britain</button>
-<button onclick="country('USA')">USA</button>
-<button onclick="country('USSR')">USSR</button>
-<button onclick="country('Japan')">Japan</button>
-</div>
-
-<div id="map">
-<svg id="world" viewBox="0 0 850 430" preserveAspectRatio="none">
-<path d="M70 100 L130 55 210 65 250 120 220 165 175 190 135 160 85 175Z" fill="#087cff55" stroke="#29aaff"/>
-<path d="M210 220 L270 205 300 260 275 350 235 390 205 320Z" fill="#087cff55" stroke="#29aaff"/>
-<path d="M390 90 L470 55 560 85 590 140 550 190 490 170 450 210 405 165Z" fill="#087cff55" stroke="#29aaff"/>
-<path d="M430 205 L520 190 570 250 530 350 470 370 425 300Z" fill="#087cff55" stroke="#29aaff"/>
-<path d="M650 250 L720 220 770 270 735 320 680 310Z" fill="#087cff55" stroke="#29aaff"/>
-<g id="markers"></g>
-</svg>
-</div>
-
+<header><div><h1>NEON FRONTLINES</h1><p>MODERN WORLD • REAL-TIME GRAND STRATEGY</p></div><span class="pill">BETA WORLD SIMULATION</span></header>
+<main>
+<section class="panel">
+  <div class="controls">
+    <input id="name" maxlength="20" placeholder="Commander name" autocomplete="nickname">
+    <input id="room" maxlength="24" value="WORLD-01" placeholder="World code">
+    <button id="joinBtn">ENTER WORLD</button>
+  </div>
+  <p id="status">Choose a commander name and enter a world to begin.</p>
+  <div class="map-wrap">
+    <div class="map-head"><span>WORLD MAP · STRATEGIC OVERVIEW</span><span>Click map to place your marker</span></div>
+    <svg id="world" viewBox="0 0 1000 520" role="img" aria-label="Stylized world map">
+      <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" class="gridline" fill="none"/></pattern></defs>
+      <rect width="1000" height="520" fill="url(#grid)"/>
+      <g class="land">
+        <path d="M70 105L105 68 160 54 202 72 235 68 270 95 300 130 281 160 250 169 237 201 210 218 190 198 164 205 142 184 113 180 91 151 64 142Z"/>
+        <path d="M224 228L259 218 286 240 301 282 284 329 270 376 242 424 222 393 213 347 193 309 198 267Z"/>
+        <path d="M420 93L454 73 493 78 516 98 548 93 573 111 608 108 640 128 674 121 708 143 735 170 719 194 684 190 664 212 628 202 601 220 573 207 546 221 519 204 492 215 467 192 441 177 425 145 402 127Z"/>
+        <path d="M455 218L486 207 518 224 542 256 536 294 517 330 504 375 478 408 457 383 447 345 430 315 432 277Z"/>
+        <path d="M704 310L742 285 789 286 827 309 850 341 832 369 793 376 767 359 735 368 710 345Z"/>
+        <path d="M820 105L856 91 889 105 902 130 879 149 850 142Z"/>
+        <path d="M355 115L370 106 382 116 378 137 362 140Z"/>
+        <path d="M590 242L603 236 615 247 610 264 596 263Z"/>
+        <path d="M895 398L910 392 920 404 910 416 897 411Z"/>
+      </g>
+      <g id="markers"></g>
+    </svg>
+  </div>
+</section>
+<aside class="panel side">
+  <div>
+    <h2>WORLD STATUS</h2>
+    <div class="stat"><span>Connected commanders</span><strong id="playerCount">0 / 20</strong></div>
+    <div class="stat"><span>World</span><strong id="worldName">—</strong></div>
+    <div class="stat"><span>Your country</span><strong id="myCountry">Unselected</strong></div>
+    <div class="section">
+      <h2>SELECT YOUR COUNTRY</h2>
+      <select id="country" style="width:100%">
+        <option value="">Choose a country…</option>
+        <option>Iran</option><option>United States</option><option>Russia</option><option>China</option><option>Germany</option><option>United Kingdom</option><option>France</option><option>Japan</option><option>Turkey</option><option>India</option><option>Brazil</option><option>Canada</option><option>Australia</option><option>Saudi Arabia</option><option>Egypt</option><option>Ukraine</option><option>Poland</option><option>Italy</option><option>South Korea</option><option>Pakistan</option>
+      </select>
+      <button id="chooseBtn" style="width:100%;margin-top:8px" disabled>CLAIM COUNTRY</button>
+    </div>
+  </div>
+  <div class="section">
+    <h2>COMMANDERS IN WORLD</h2>
+    <ul id="players" class="players"><li><small>No commanders yet</small></li></ul>
+    <p class="hint">This is the first multiplayer prototype. Economy, diplomacy, military systems and persistent world saving are planned for later stages.</p>
+  </div>
+</aside>
+</main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket=io();
-let room="";
-function join(){
- const name=document.getElementById("name").value.trim();
- room=document.getElementById("room").value.trim();
- if(!name||!room){alert("Enter name and room code");return}
- socket.emit("joinRoom",{room,player:name});
- document.getElementById("status").textContent="Connected to battle room: "+room;
-}
-function country(c){
- if(!room)return alert("Join a room first");
- socket.emit("selectCountry",{room,country:c});
-}
-document.getElementById("world").addEventListener("click",e=>{
- if(!room)return alert("Join a room first");
- const r=e.currentTarget.getBoundingClientRect();
- socket.emit("move",{room,x:(e.clientX-r.left)/r.width*850,y:(e.clientY-r.top)/r.height*430});
+const socket = io();
+const $ = id => document.getElementById(id);
+let joined = false;
+let currentRoom = "";
+let myCountry = "";
+const status = message => { $("status").textContent = message; };
+
+$("joinBtn").addEventListener("click", () => {
+  const player = $("name").value.trim();
+  const room = $("room").value.trim();
+  if (!player || !room) return status("Enter your commander name and a world code first.");
+  socket.emit("joinRoom", { room, player }, result => {
+    if (!result || !result.ok) return status(result?.error || "Could not enter this world.");
+    joined = true;
+    currentRoom = room;
+    $("worldName").textContent = room;
+    $("chooseBtn").disabled = false;
+    status("You entered " + room + ". Choose an available country.");
+  });
 });
-socket.on("updatePlayers",players=>{
- document.getElementById("players").textContent="Players: "+players.length;
- document.getElementById("markers").innerHTML=players.map(p=>
- `<circle cx="${p.x}" cy="${p.y}" r="8" fill="#00d9ff"><title>${p.name} - ${p.country||"No country"}</title></circle>`
- ).join("");
+
+$("chooseBtn").addEventListener("click", () => {
+  const country = $("country").value;
+  if (!joined) return status("Enter a world first.");
+  if (!country) return status("Choose a country from the list.");
+  socket.emit("selectCountry", { country }, result => {
+    if (!result || !result.ok) return status(result?.error || "Country selection failed.");
+    myCountry = country;
+    $("myCountry").textContent = country;
+    status("You are now leading " + country + ".");
+  });
+});
+
+$("world").addEventListener("click", event => {
+  if (!joined) return status("Enter a world before placing a map marker.");
+  const rect = event.currentTarget.getBoundingClientRect();
+  socket.emit("move", { x: (event.clientX - rect.left) / rect.width * 1000, y: (event.clientY - rect.top) / rect.height * 520 });
+});
+
+socket.on("connect", () => status("Server connected. Enter a commander name and world code."));
+socket.on("disconnect", () => { joined = false; $("chooseBtn").disabled = true; status("Connection lost. Reconnecting…"); });
+socket.on("roomInfo", info => { $("playerCount").textContent = info.count + " / " + info.max; });
+socket.on("updatePlayers", players => {
+  const list = $("players");
+  list.replaceChildren();
+  if (!players.length) {
+    const li = document.createElement("li"); li.textContent = "No commanders yet"; list.appendChild(li);
+  }
+  players.forEach(player => {
+    const li = document.createElement("li");
+    const name = document.createElement("span"); name.textContent = player.name;
+    const country = document.createElement("small"); country.textContent = player.country || "No country";
+    li.append(name, country); list.appendChild(li);
+  });
+  const markers = $("markers");
+  markers.replaceChildren();
+  players.filter(p => p.x || p.y).forEach(player => {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", player.x); circle.setAttribute("cy", player.y); circle.setAttribute("r", "7"); circle.setAttribute("class", "marker");
+    const title = document.createElementNS("http://www.w3.org/2000/svg", "title"); title.textContent = player.name + " — " + (player.country || "No country"); circle.appendChild(title); markers.appendChild(circle);
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.setAttribute("x", Number(player.x) + 10); label.setAttribute("y", Number(player.y) - 10); label.setAttribute("class", "marker-label"); label.textContent = player.name; markers.appendChild(label);
+  });
 });
 </script>
 </body>
